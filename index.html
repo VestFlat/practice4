@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система анкетирования</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Страница аутентификации -->
+    <div id="auth-screen" class="screen active">
+        <h1>Система анкетирования</h1>
+        
+        <div class="auth-toggle">
+            <span class="auth-toggle-link active" data-tab="login">Вход</span> | 
+            <span class="auth-toggle-link" data-tab="register">Регистрация</span>
+        </div>
+        
+        <div id="login-form" class="auth-container">
+            <input type="text" id="login" placeholder="Логин">
+            <input type="password" id="password" placeholder="Пароль">
+            <div class="role-selection">
+                <div class="role-option selected" data-role="user">Пользователь</div>
+                <div class="role-option" data-role="admin">Администратор</div>
+            </div>
+            <input type="hidden" id="role" value="user">
+            <button id="login-btn">Войти</button>
+            <p id="auth-error" class="error hidden">Неверные данные</p>
+        </div>
+        
+        <div id="register-form" class="auth-container hidden">
+            <input type="text" id="reg-username" placeholder="Логин">
+            <input type="password" id="reg-password" placeholder="Пароль">
+            <input type="password" id="reg-confirm" placeholder="Подтвердите пароль">
+            <div class="role-selection">
+                <div class="role-option" data-role="user">Пользователь</div>
+                <div class="role-option" data-role="admin">Администратор</div>
+            </div>
+            <input type="hidden" id="reg-role" value="user">
+            <button id="register-btn">Зарегистрироваться</button>
+            <p id="reg-error" class="error hidden"></p>
+        </div>
+    </div>
+
+    <!-- Основное приложение для пользователей -->
+    <div id="user-app" class="screen hidden">
+        <header>
+            <h1>Система анкетирования</h1>
+            <div class="user-info">
+                <span>Пользователь: <strong id="user-greeting"></strong></span>
+                <button id="logout-btn" class="btn btn-danger">Выйти</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="survey-list-section">
+                <h2>Доступные анкеты</h2>
+                <div id="survey-list" class="survey-list">
+                    <!-- Список анкет будет загружен здесь -->
+                </div>
+            </section>
+
+            <section id="survey-details" class="hidden">
+                <h2 id="survey-title">Название анкеты</h2>
+                <p id="survey-description">Описание анкеты</p>
+                
+                <div class="survey-questions" id="survey-questions">
+                    <!-- Вопросы анкеты будут загружены здесь -->
+                </div>
+                
+                <div class="form-actions">
+                    <button id="submit-survey" class="btn btn-success">Отправить ответы</button>
+                    <button id="cancel-survey" class="btn">Назад к списку</button>
+                </div>
+            </section>
+
+            <section id="my-responses" class="hidden">
+                <h2>Мои ответы</h2>
+                <div id="responses-list">
+                    <!-- Результаты пользователя будут отображены здесь -->
+                </div>
+                <button id="back-to-surveys" class="btn">Назад к анкетам</button>
+            </section>
+        </main>
+
+        <footer>
+            <button id="reset-data-btn" class="btn btn-danger">Сбросить все данные</button>
+            <p>Система анкетирования &copy; 2023</p>
+        </footer>
+    </div>
+
+    <!-- Основное приложение для администраторов -->
+    <div id="admin-app" class="screen hidden">
+        <header>
+            <h1>Панель администратора</h1>
+            <div class="user-info">
+                <span>Администратор: <strong id="admin-greeting"></strong></span>
+                <button id="admin-logout-btn" class="btn btn-danger">Выйти</button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="surveys">Анкеты</div>
+            <div class="tab" data-tab="results">Результаты</div>
+            <div class="tab" data-tab="create">Создать анкету</div>
+        </div>
+
+        <!-- Вкладка "Анкеты" -->
+        <div id="tab-surveys" class="tab-content">
+            <section>
+                <h2>Управление анкетами</h2>
+                <div class="survey-list" id="admin-survey-list">
+                    <!-- Список анкет администратора -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Вкладка "Создать анкету" -->
+        <div id="tab-create" class="tab-content hidden">
+            <section>
+                <h2 id="create-survey-title">Создание новой анкеты</h2>
+                <div class="form-group">
+                    <label for="survey-title-input">Название анкеты</label>
+                    <input type="text" id="survey-title-input" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label for="survey-desc-input">Описание анкеты</label>
+                    <textarea id="survey-desc-input" rows="3" placeholder="Введите описание"></textarea>
+                </div>
+                
+                <h3>Вопросы анкеты</h3>
+                <div id="questions-container">
+                    <!-- Вопросы будут добавлены здесь -->
+                </div>
+                
+                <button id="add-question-btn" class="btn">Добавить вопрос</button>
+                <div class="form-actions">
+                    <button id="save-survey-btn" class="btn btn-success">Сохранить анкету</button>
+                    <button id="cancel-create-btn" class="btn">Отмена</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Вкладка "Результаты" -->
+        <div id="tab-results" class="tab-content hidden">
+            <section>
+                <h2>Анализ результатов</h2>
+                <div class="form-group">
+                    <label for="results-survey-select">Выберите анкету</label>
+                    <select id="results-survey-select">
+                        <!-- Список анкет будет загружен здесь -->
+                    </select>
+                </div>
+                
+                <div id="survey-results">
+                    <!-- Результаты будут отображены здесь -->
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <button id="admin-reset-data-btn" class="btn btn-danger">Сбросить все данные</button>
+            <p>Панель администратора системы анкетирования &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
